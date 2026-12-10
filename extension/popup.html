@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 300px; padding: 12px; }
+  label { display: block; margin-top: 8px; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: 5px; }
+  button { margin-top: 10px; padding: 6px 12px; }
+  #status { margin-top: 10px; }
+  .check { display: flex; align-items: center; gap: 6px; font-weight: 400; margin-top: 12px; }
+  .check input { width: auto; }
+</style>
+</head>
+<body>
+  <strong>Chrome Control MCP</strong>
+  <label for="port">Port</label>
+  <input id="port" type="number" value="8765">
+  <label for="token">Token (empty = automatic after <code>npm run setup</code>)</label>
+  <input id="token" type="password" autocomplete="off">
+  <button id="save">Save and connect</button>
+  <label class="check"><input id="overlay" type="checkbox" checked> Show on the page what the AI is doing</label>
+  <div id="status">Status: …</div>
+  <div id="source" style="color:#666;margin-top:4px"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

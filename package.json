@@ -1,0 +1,21 @@
+{
+  "name": "chrome-control-mcp",
+  "version": "1.4.0",
+  "description": "MCP server and Chrome extension that let AI assistants control your real Chrome browser",
+  "license": "MIT",
+  "type": "module",
+  "main": "server.mjs",
+  "bin": {
+    "chrome-control-mcp": "server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "setup": "node setup.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "puppeteer-core": "^24.0.0",
+    "ws": "^8.23.2",
+    "zod": "^3.24.0"
+  }
+}
