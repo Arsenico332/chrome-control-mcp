@@ -199,6 +199,10 @@ rm -r ~/.chrome-control-mcp     # optional: also deletes the token
 
 Then remove the extension from `chrome://extensions`.
 
+## Support
+
+This project is free and open source. If it saves you time, you can [buy me a coffee via PayPal](https://paypal.me/arsenic0332). Thank you!
+
 ## License
 
 [MIT](LICENSE)
