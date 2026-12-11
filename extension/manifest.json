@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chrome Control MCP",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Lets a local MCP server control Chrome: tabs, clicks, typing, page text and screenshots.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAntY2FnBwz6PF0k3Nw9A6k+bne6PZcxn9mtyqRUd4jPrPR9/Qs9HfDQB6y13hBvKA15hJLPDQEcszCvMLyp4CN8b+gvSaNEIUCRhtZ+HhIPuP1GkBsOHEYyavo/eyvdgCJ18Lr0HU9MmJSOPSesPLqAM1vLJeM3ChZjAY1HscrbNUuhQo6s3npQUarxEG830rHZ8sMolJwiDI+YlYEYyYgcxLpMZRSdAfvxWIHawPIQjv8KVrXNwKZtXDN18qEpjEp/FMb094WaV/eprh0fJqcVSWMoObillbEM1411Y0NPaEiNdm+JDi27YcKuEs6HIfz2zzU07PtbcJ+T4UdzxsjwIDAQAB",
   "permissions": [

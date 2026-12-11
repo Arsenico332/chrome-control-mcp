@@ -65,6 +65,17 @@ const pending = new Map(); // this process's commands: id -> { resolve, reject, 
 const routed = new Map();  // hub: id sent to the extension -> { sock, id } of the peer
 let nextId = 1;
 let retryTimer = null;
+const peers = new Set();   // hub: client ids of the connected peers
+const STARTED = Date.now();
+let VERSION = "?";
+try { VERSION = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version; } catch {}
+
+// Live status sent to the extension, shown in its popup.
+const hubStatus = () => ({
+  type: "status",
+  server: { pid: process.pid, version: VERSION, port: PORT, startedAt: STARTED, sessions: peers.size + 1 },
+});
+const pushStatus = () => ext && send_(ext, hubStatus());
 
 function failPending(reason) {
   for (const [id, p] of pending) { clearTimeout(p.timer); p.reject(new Error(reason)); pending.delete(id); }
@@ -129,12 +140,16 @@ function onHubConnection(sock, req) {
         console.error("[bridge] extension connected");
       } else {
         peerId = String(msg.client || "peer");
+        peers.add(peerId);
+        pushStatus();
         console.error(`[bridge] peer connected: ${peerId}`);
       }
-      return send_(sock, { type: "ready" });
+      return send_(sock, role === "ext" ? { ...hubStatus(), type: "ready" } : { type: "ready" });
     }
 
-    if (sock === ext && msg.type === "result") {
+    if (sock === ext && msg.type === "ping") {
+      send_(sock, { ...hubStatus(), type: "pong" });
+    } else if (sock === ext && msg.type === "result") {
       const r = routed.get(msg.id);
       if (r) { routed.delete(msg.id); send_(r.sock, { ...msg, id: r.id }); }
       else settle(msg);
@@ -155,6 +170,8 @@ function onHubConnection(sock, req) {
       console.error("[bridge] extension disconnected");
     } else if (peerId) {
       for (const [id, r] of routed) if (r.sock === sock) routed.delete(id);
+      peers.delete(peerId);
+      pushStatus();
       console.error(`[bridge] peer disconnected: ${peerId}`);
     }
   });

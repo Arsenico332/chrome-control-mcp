@@ -31,30 +31,43 @@ async function cfg() {
   return { port: s.port || n?.port || 8765, token: n?.token || "", source: n ? "auto" : null };
 }
 
-function setStatus(status) {
-  chrome.storage.local.set({ status });
-  chrome.action.setBadgeText({ text: status === "connected" ? "ON" : "" });
+// Live status, read by the popup. Only the current socket may change it: a late
+// "close" from an old or replaced socket must not overwrite a newer connection.
+let live = { state: "disconnected", since: Date.now(), detail: "", server: null, lastSeen: 0, port: 8765 };
+
+function setStatus(state, extra = {}) {
+  live = { ...live, ...extra, state, since: state === live.state ? live.since : Date.now() };
+  chrome.storage.local.set({ status: state, live });
+  const badge = { connected: ["ON", "#1a7f37"], connecting: ["…", "#9a6700"] }[state] || ["OFF", "#cf222e"];
+  chrome.action.setBadgeText({ text: badge[0] });
+  chrome.action.setBadgeBackgroundColor({ color: badge[1] });
 }
 
 async function connect() {
   if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) return;
   const { port, token, source } = await cfg();
-  if (!token) return setStatus("no token: run npm run setup");
+  if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) return;
+  if (!token) return setStatus("no-token", { detail: "No token: run npm run setup", server: null, port });
   chrome.storage.local.set({ tokenSource: source });
+  if (live.state !== "connected") setStatus("connecting", { port });
   try {
     ws = new WebSocket(`ws://127.0.0.1:${port}`);
   } catch {
-    return setStatus("error");
+    return setStatus("error", { detail: "Cannot open the WebSocket", server: null, port });
   }
   const sock = ws;
-  sock.onopen = () => sock.send(JSON.stringify({ type: "hello", token }));
+  let opened = false;
+  sock.onopen = () => { opened = true; sock.send(JSON.stringify({ type: "hello", token })); };
   sock.onmessage = async (ev) => {
+    if (ws !== sock) return;
     let msg;
     try { msg = JSON.parse(ev.data); } catch { return; }
-    if (msg.type === "ready") {
-      setStatus("connected");
-      clearInterval(keepalive);
-      keepalive = setInterval(() => sock.readyState === WebSocket.OPEN && sock.send(JSON.stringify({ type: "ping" })), 20000);
+    if (msg.type === "ready" || msg.type === "pong" || msg.type === "status") {
+      setStatus("connected", { detail: "", lastSeen: Date.now(), port, server: msg.server || live.server });
+      if (msg.type === "ready") {
+        clearInterval(keepalive);
+        keepalive = setInterval(() => sock.readyState === WebSocket.OPEN && sock.send(JSON.stringify({ type: "ping" })), 20000);
+      }
     } else if (msg.type === "cmd") {
       let reply;
       try {
@@ -68,9 +81,14 @@ async function connect() {
   };
   sock.onclose = (ev) => {
     if (ev.code === 4003) autoCfg = null; // token rejected: read it again from the native host
+    if (ws !== sock) return; // stale socket: a newer connection owns the status
     clearInterval(keepalive);
-    if (ws === sock) ws = null;
-    setStatus("disconnected");
+    ws = null;
+    const detail = !opened ? `Server not running (nothing on port ${port})`
+      : ev.code === 4003 ? "Token rejected by the server"
+      : ev.code === 4002 ? "Replaced by another connection"
+      : "Connection to the server lost";
+    setStatus(opened ? "disconnected" : "server-down", { detail, server: null });
     // quick reconnect: if the hub exited, another server takes the port in <1 s
     clearTimeout(retryTimer);
     retryTimer = setTimeout(connect, 1500);
@@ -83,10 +101,21 @@ chrome.runtime.onInstalled.addListener(connect);
 chrome.alarms.create("reconnect", { periodInMinutes: 0.5 });
 chrome.alarms.onAlarm.addListener((a) => a.name === "reconnect" && connect());
 function reconnect() {
-  if (ws) ws.close();
+  const old = ws;
+  ws = null;
+  clearInterval(keepalive);
+  if (old) old.close();
   setTimeout(connect, 200);
 }
-chrome.runtime.onMessage.addListener((m) => m?.type === "reconnect" && reconnect());
+chrome.runtime.onMessage.addListener((m, _sender, sendResponse) => {
+  if (m?.type === "reconnect") reconnect();
+  else if (m?.type === "get-status") {
+    // The popup asks every second: check the socket for real, ping the server, retry if down.
+    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "ping" }));
+    else if (!ws) connect();
+    sendResponse({ ...live, socket: ws ? ws.readyState : -1, now: Date.now() });
+  }
+});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && (changes.token || changes.port)) reconnect();
 });

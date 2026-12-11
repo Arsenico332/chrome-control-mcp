@@ -1,6 +1,6 @@
 {
   "name": "chrome-control-mcp",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "MCP server and Chrome extension that let AI assistants control your real Chrome browser",
   "license": "MIT",
   "type": "module",

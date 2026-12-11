@@ -3,25 +3,44 @@
 <head>
 <meta charset="utf-8">
 <style>
-  body { font: 13px system-ui, sans-serif; width: 300px; padding: 12px; }
+  body { font: 13px system-ui, sans-serif; width: 300px; padding: 12px; margin: 0; }
   label { display: block; margin-top: 8px; font-weight: 600; }
   input { width: 100%; box-sizing: border-box; padding: 5px; }
   button { margin-top: 10px; padding: 6px 12px; }
-  #status { margin-top: 10px; }
   .check { display: flex; align-items: center; gap: 6px; font-weight: 400; margin-top: 12px; }
   .check input { width: auto; }
+  .rows { margin: 10px 0 4px; border: 1px solid #ddd; border-radius: 6px; }
+  .row { display: flex; gap: 8px; padding: 8px 10px; align-items: flex-start; }
+  .row + .row { border-top: 1px solid #eee; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 3px; flex: none; background: #999; }
+  .dot.ok { background: #1a7f37; box-shadow: 0 0 0 3px #1a7f3722; }
+  .dot.warn { background: #bf8700; }
+  .dot.bad { background: #cf222e; }
+  .dot.live { animation: pulse 1s ease-out; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 #1a7f3766; } to { box-shadow: 0 0 0 6px #1a7f3700; } }
+  .title { font-weight: 600; }
+  .sub { color: #666; margin-top: 2px; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: #444; }
 </style>
 </head>
 <body>
   <strong>Chrome Control MCP</strong>
-  <label for="port">Port</label>
-  <input id="port" type="number" value="8765">
-  <label for="token">Token (empty = automatic after <code>npm run setup</code>)</label>
-  <input id="token" type="password" autocomplete="off">
-  <button id="save">Save and connect</button>
+  <div class="rows">
+    <div class="row"><span id="srvDot" class="dot"></span><div><div class="title" id="srvTitle">Server: checking…</div><div class="sub" id="srvSub"></div></div></div>
+    <div class="row"><span id="extDot" class="dot"></span><div><div class="title" id="extTitle">Extension: checking…</div><div class="sub" id="extSub"></div></div></div>
+  </div>
+  <button id="retry">Reconnect now</button>
   <label class="check"><input id="overlay" type="checkbox" checked> Show on the page what the AI is doing</label>
-  <div id="status">Status: …</div>
-  <div id="source" style="color:#666;margin-top:4px"></div>
+  <details>
+    <summary>Connection settings</summary>
+    <label for="port">Port</label>
+    <input id="port" type="number" value="8765">
+    <label for="token">Token (empty = automatic after <code>npm run setup</code>)</label>
+    <input id="token" type="password" autocomplete="off">
+    <button id="save">Save and connect</button>
+    <div id="source" style="color:#666;margin-top:6px"></div>
+  </details>
   <script src="popup.js"></script>
 </body>
 </html>

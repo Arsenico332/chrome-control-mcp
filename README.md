@@ -22,6 +22,7 @@ A variant without the extension is also included (`server-puppeteer.mjs`, see [b
 - 15 tools: tabs, navigation, reading, clicking, typing, keyboard, scrolling, screenshots, JavaScript, console logs.
 - Works with open **shadow DOM** (web components) via a `host >>> inner` selector syntax.
 - **Visual overlay**: an orange box around the element being clicked or typed into, plus a badge ("Clicking “Sign in”", "Reading page text", …), so you always see what the AI is doing. Passwords are shown as `••••••`. Can be turned off in the popup.
+- **Live status in the popup**: one dot for the server (running or not, pid, uptime, connected MCP sessions) and one for the extension connection, refreshed every second, with a "Reconnect now" button.
 - **Several sessions at once**: multiple MCP clients can share one browser; each keeps its own "current tab".
 - **Zero copy/paste setup**: a native messaging host hands the token to the extension.
 - Everything stays on your machine: the server only listens on `127.0.0.1`, and there is no telemetry and no outside network traffic.
